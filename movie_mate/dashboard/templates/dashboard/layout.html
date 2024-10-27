@@ -27,10 +27,13 @@
 
   <button class="dropdown-btn"><i class="fas fa-couch"></i> &nbsp;<strong> Theatre Management </strong> &nbsp;<i class="fa fa-caret-down"></i></button>
     <div class="dropdown-container">
-        <a href="{% url 'dashboard:theatre-manager-view' %}"><strong>Theatre Managers</strong></a>
+        
       <a href="{% url 'dashboard:theatre-view' %}"><strong>Theatres</strong></a>
       <a href="{% url 'dashboard:screen-view' %}"><strong>Screens</strong></a>
       <a href="{% url 'dashboard:show-view' %}"><strong>Shows</strong></a>
+      <a href="{% url 'dashboard:user-view' %}"><i class="fas fa-users"></i> &nbsp;<strong> User Management</strong></a>
+      <a href="{% url 'dashboard:booking-view' %}"><i class="fas fa-users"></i> &nbsp;<strong>Bookings</strong></a>
+
       
     </div>
 

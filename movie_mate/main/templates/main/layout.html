@@ -35,10 +35,11 @@
             {% if user.is_authenticated %}
           <li><a href="{% url 'main:accounts' pk=user.id user=user.username %}"><strong>Welcome {{ user.username }}</strong></a></li>
           {% endif %}
-          <li><a href="{% url 'main:movies' %}"><strong><span class="glyphicon glyphicon-fire" style="color: red;"></span>&nbsp;
+          <li><a href="{% url 'main:movies' %}"><strong>&nbsp;
                 Movies</strong></a></li>
+          
           {% if user.is_authenticated %}
-          <li><a href="{% url 'logout' %}"><strong><span class="glyphicon glyphicon-log-in"></span>&nbsp; Logout</strong></a></li>
+          <li><a href="{% url 'main:logout' %}"><strong><span class="glyphicon glyphicon-log-in"></span>&nbsp; Logout</strong></a></li>
           {% else %}
           <li><a href="{% url 'main:signup' %}"><strong><span class="glyphicon glyphicon-user"></span>&nbsp;Signup</strong></a></li>
           <li><a href="{% url 'login' %}"><strong><span class="glyphicon glyphicon-log-in"></span>&nbsp; Login</strong></a></li>

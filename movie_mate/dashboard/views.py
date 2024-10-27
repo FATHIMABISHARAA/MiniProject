@@ -46,9 +46,19 @@ class theatre_manager_delete_view(LoginRequiredMixin,PermissionRequiredMixin,Del
 
 # CRUD for Theatre
 
-class theatre_create(LoginRequiredMixin,PermissionRequiredMixin,CreateView) :
-    fields = '__all__'
-    model = models.theatre
+# class theatre_create(LoginRequiredMixin,PermissionRequiredMixin,CreateView) :
+#     fields = '__all__'
+#     model = models.theatre
+#     login_url = 'login:user_login'
+#     permission_required = 'dashboard.theatre.can_add_theatre'
+
+from django.views.generic import CreateView
+from .models import theatre
+from .forms import TheatreForm
+
+class theatre_create(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
+    model = theatre
+    form_class = TheatreForm  # Use your custom form
     login_url = 'login:user_login'
     permission_required = 'dashboard.theatre.can_add_theatre'
 
@@ -188,3 +198,44 @@ class movie_delete_view(LoginRequiredMixin,PermissionRequiredMixin,DeleteView) :
     success_url = reverse_lazy("dashboard:movie-view")
     login_url = 'login:user_login'
     permission_required = 'dashboard.movie.can_delete_movie'
+
+from django.contrib.auth.models import User
+from django.views.generic import ListView
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+
+class UserListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
+    model = User
+    context_object_name = 'users'
+    template_name = 'dashboard/user_view.html'  # Create this template
+    login_url = 'login:user_login'
+    permission_required = 'auth.view_user'  # Adjust based on your permissions
+
+    def get_queryset(self):
+        return User.objects.all()  # You can filter or order the queryset as needed
+
+from django.views.generic import ListView
+from main.models import booking  # Import the booking model
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+
+class BookingListView(LoginRequiredMixin, PermissionRequiredMixin, ListView):
+    model = booking
+    template_name = 'dashboard/booking_view.html'  # Make sure this template exists
+    context_object_name = 'bookings'
+    login_url = 'login:user_login'
+    permission_required = 'dashboard.booking.can_view_booking'  # Adjust as necessary
+
+    def get_queryset(self):
+        # Use select_related to fetch related show and movie data in one go
+        return booking.objects.select_related('show__movie').all()# Modify as needed for your requirements
+    
+from django.views.generic import DeleteView
+from django.urls import reverse_lazy
+from django.contrib.auth.models import User
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+
+class UserDeleteView(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
+    model = User
+    template_name = 'dashboard/user_confirm_delete.html'  # Create this template
+    success_url = reverse_lazy('dashboard:user-view')  # Adjust this to your user list URL
+    login_url = 'login:user_login'
+    permission_required = 'dashboard.user.can_delete_user'  # Adjust as needed

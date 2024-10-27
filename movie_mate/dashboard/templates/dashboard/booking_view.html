@@ -1,0 +1,75 @@
+{% extends 'dashboard/layout.html' %}
+
+{% block content %}
+<style>
+    h3 {
+        color: rgb(7, 7, 218);
+        margin-top: -20px;
+    }
+    td {
+        padding: 1% !important;
+        font-weight: 400;
+        color: rgb(0, 0, 0);
+        text-align: center;
+    }
+    th {
+        text-align: center;
+    }
+    .btn-success, .btn-danger, .btn-primary {
+        border-radius: 5rem;
+    }
+    .btn-primary {
+        background-color: rgb(7, 7, 218);
+    }
+    .btn-default {
+        color: rgb(255, 255, 255);
+        background-color: rgb(7, 7, 218);
+        border-radius: 2rem;
+        width: 180px;
+        font-weight: 700;
+        float: right;
+    }
+    .btn-default:hover {
+        color: rgb(255, 255, 255);
+        background-color: rgb(7, 7, 218);
+    }
+</style>
+
+<h3><strong>Bookings List</strong></h3>
+<table class="table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Age</th>
+            <th>Movie</th> <!-- Added Movie Column -->
+            <th>Show Date</th> <!-- Added Show Date Column -->
+            <th>Show Time</th> <!-- Added Show Time Column -->
+            <th>Row Number</th>
+            <th>Column Number</th>
+            <th>Status</th>
+            <th>Created At</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for booking in bookings %}
+        <tr>
+            <td>{{ booking.id }}</td>
+            <td>{{ booking.name }}</td>
+            <td>{{ booking.age }}</td>
+            <td>{{ booking.show.movie.name }}</td> <!-- Display Movie Name -->
+            <td>{{ booking.show.date }}</td> <!-- Display Show Date -->
+            <td>{{ booking.show.time }}</td> <!-- Display Show Time -->
+            <td>{{ booking.row_num }}</td>
+            <td>{{ booking.col_num }}</td>
+            <td>{{ booking.get_status_display }}</td>
+            <td>{{ booking.created_at }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="10">No bookings available.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

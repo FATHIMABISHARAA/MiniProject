@@ -23,7 +23,7 @@ class theatre(models.Model) :
     name = models.CharField(max_length=30)
     address = models.CharField(max_length=100)
     phone = models.BigIntegerField()
-    theatre_manager = models.ForeignKey(theatre_manager,related_name="theatre",on_delete=models.CASCADE)
+    theatre_manager = models.ForeignKey(theatre_manager,related_name="theatre",on_delete=models.CASCADE,null=True)
 
     def __str__(self) :
         return self.name

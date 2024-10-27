@@ -32,4 +32,4 @@ def user_login(request):
 @login_required
 def user_logout(request):
     logout(request)
-    return HttpResponseRedirect(reverse('login:user_login'))
+    return HttpResponseRedirect(reverse('login:main/index'))

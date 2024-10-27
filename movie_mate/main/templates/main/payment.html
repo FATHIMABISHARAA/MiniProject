@@ -1,0 +1,43 @@
+{% extends 'main/layout.html' %}
+
+{% block content %}
+<div class="container">
+    <h2>Payment Page</h2>
+    <div class="amount">
+        <p>Total Amount: ₹{{ show.price }}</p>
+    </div>
+    
+    <form action="{% url 'main:booked' pk=pk %}" method="POST">
+        {% csrf_token %}
+        
+        <h4>Payment Method</h4>
+        <select class="form-control" name="payment_method" required>
+            <option value="">Select Payment Method</option>
+            <option value="credit_card">Credit Card</option>
+            <option value="debit_card">Debit Card</option>
+            <option value="net_banking">Net Banking</option>
+            <option value="upi">UPI</option>
+        </select>
+        <br>
+
+        <h4>Enter Payment Details</h4>
+        <div>
+            <label for="card_number">Card Number:</label>
+            <input type="text" id="card_number" name="card_number" class="form-control" required pattern="\d{16}" 
+                title="Card number must be 16 digits">
+        </div>
+        <div>
+            <label for="expiry_date">Expiry Date (MM/YY):</label>
+            <input type="text" id="expiry_date" name="expiry_date" class="form-control" required 
+                pattern="\d{2}/\d{2}" title="Expiry date format must be MM/YY">
+        </div>
+        <div>
+            <label for="cvv">CVV:</label>
+            <input type="text" id="cvv" name="cvv" class="form-control" required pattern="\d{3}" 
+                title="CVV must be 3 digits">
+        </div>
+
+        <button type="submit" class="btn btn-primary">Pay Now</button>
+    </form>
+</div>
+{% endblock %}

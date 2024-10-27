@@ -1,0 +1,38 @@
+{% extends 'dashboard/layout.html' %}
+
+{% block content %}
+<style>
+
+    h3 {
+            color : rgb(7, 7, 218);
+            margin-top : -20px;
+        }
+    
+    .btn-primary {
+            color: rgb(255, 255, 255);
+            background-color: rgb(7, 7, 218);
+            border-radius: 2rem;
+            width: 150px;
+            font-weight: 700;
+        }
+    
+    .btn-primary:hover {
+        background-color: rgb(7, 7, 218);
+    }
+    
+    .btn-danger {
+        border-radius: 2rem;
+        width: 150px;
+        font-weight: 700; 
+    }
+    
+    </style>
+    
+<h3>Confirm Deletion</h3>
+<p>Are you sure you want to delete the user "{{ user.username }}"?</p>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Confirm</button>
+    <a href="{% url 'dashboard:user-view' %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

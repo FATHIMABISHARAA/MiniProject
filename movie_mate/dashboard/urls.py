@@ -1,9 +1,10 @@
 from django.urls import path,include,re_path
 from dashboard import views
+from .views import UserListView,BookingListView
 app_name = 'dashboard'
 
 urlpatterns = [
-    path('', views.theatre_manager_view.as_view(), name='theatre-manager-view'),
+    path('', views.theatre_view.as_view(), name='theatre-manager-view'),
     path('theatre-view/',views.theatre_view.as_view(),name="theatre-view"),
     path('screen-view/',views.screen_view.as_view(),name="screen-view"),
     path('show-view/',views.show_view.as_view(),name="show-view"),
@@ -27,5 +28,8 @@ urlpatterns = [
     re_path(r'^theatre-detail/(?P<pk>\d+)/',views.theatre_detail_view.as_view(),name="theatre-detail-view"),  
     re_path(r'^screen-detail/(?P<pk>\d+)/',views.screen_detail_view.as_view(),name="screen-detail-view"), 
     re_path(r'^show-detail/(?P<pk>\d+)/',views.show_detail_view.as_view(),name="show-detail-view"), 
-    re_path(r'^movie-detail/(?P<pk>\d+)/',views.movie_detail_view.as_view(),name="movie-detail-view"),   
+    re_path(r'^movie-detail/(?P<pk>\d+)/',views.movie_detail_view.as_view(),name="movie-detail-view"),
+    path('users/', UserListView.as_view(), name='user-view'), 
+    path('bookings/', BookingListView.as_view(), name='booking-view'),
+    path('users/delete/<int:pk>/', views.UserDeleteView.as_view(), name='user-delete'),  
 ]
