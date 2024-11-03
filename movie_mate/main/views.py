@@ -153,98 +153,50 @@ def custom_logout(request):
     logout(request)
     return redirect('login')
 
-from django.http import HttpResponseBadRequest
-from django.shortcuts import get_object_or_404, render, redirect
-from django.contrib.auth.decorators import login_required
-from .models import booking, show, User
-#from .forms import TicketsForm
-
 @login_required
 def book_ticket(request, pk=None, id=None):
-    if request.method == 'POST':
-        data = TicketsForm(request.POST)
-        if data.is_valid():
-            Booking = data.save(commit=False)  # Save form data without committing
+    data = TicketsForm(request.POST)
+    Booking = data.save(commit=False) 
+    Show = show.objects.get(pk=pk)
+    user = User.objects.get(pk=id)
+    Booking.show = Show
+    Booking.user = user
+    Booking.row_num, Booking.col_num = Booking.col_num, Booking.row_num
+    if (
+        Booking.row_num <= 0 or Booking.col_num <= 0 or
+        Booking.row_num > Show.screen.no_of_rows or
+        Booking.col_num > Show.screen.no_of_columns
+    ):
+        return HttpResponseBadRequest("Invalid ticket number")
 
-            # Fetch the Show and User objects
-            Show = get_object_or_404(show, pk=pk)
-            user = get_object_or_404(User, pk=id)
-            Booking.show = Show
-            Booking.user = user
-
-            # Swap row and column if necessary
-            Booking.row_num, Booking.col_num = Booking.col_num, Booking.row_num
-
-            # Validate the ticket number after swapping
-            if (
-                Booking.row_num <= 0 or Booking.col_num <= 0 or
-                Booking.row_num > Show.screen.no_of_rows or
-                Booking.col_num > Show.screen.no_of_columns
-            ):
-                return HttpResponseBadRequest("Invalid ticket number.")
-
-            # Manage session key
-            if not request.session.session_key:
-                request.session.save()
-            Booking.session = request.session.session_key
-
-            # Check if the ticket is already booked
-            try:
-                existing_tix = booking.objects.get(
-                    row_num=Booking.row_num,
-                    col_num=Booking.col_num,
-                    show=Show
-                )
-                if existing_tix.session == Booking.session and existing_tix.status == 1:
-                    existing_tix.delete()  # Delete if reserved by the same user
-                else:
-                    return HttpResponseBadRequest("This ticket has already been reserved.")
-            except booking.DoesNotExist:
-                pass  # No existing booking, proceed
-
-            # Mark ticket as "reserved" (status = 0) and save
-            Booking.status = 0  # Reserved status
-            Booking.save()
-
-            # Redirect to payment page
-            return redirect('main:payment', pk=pk)
-        else:
-            return HttpResponseBadRequest("Invalid form submission.")
-    return HttpResponseBadRequest("Invalid request method.")
-
-@login_required
-def payment(request, pk):
-    # Retrieve the show details for payment page
-    Show = get_object_or_404(show, pk=pk)
-
-    if request.method == 'POST':
-        # Process payment details (basic validation)
-        payment_method = request.POST.get('payment_method')
-        card_number = request.POST.get('card_number')
-        expiry_date = request.POST.get('expiry_date')
-        cvv = request.POST.get('cvv')
-
-        if not payment_method or not card_number or not expiry_date or not cvv:
-            return HttpResponseBadRequest("Invalid payment details.")
-
-        # After payment success, redirect to booking confirmation
-        return redirect('main:booked', pk=pk)
-
-    # Render the payment form
-    return render(request, "main/payment.html", {'show': Show})
-
-@login_required
-def booked(request, pk):
-    # Finalize the booking after payment confirmation
-    Show = get_object_or_404(show, pk=pk)
-
+    if not request.session.session_key:
+        request.session.save()
+    Booking.session = request.session.session_key
     try:
-        # Retrieve the reserved booking (status = 0) by session
-        Booking = booking.objects.get(show=Show, session=request.session.session_key, status=0)
-        Booking.status = 1  # Mark as confirmed
-        Booking.save()
+        existing_tix = booking.objects.get(
+            row_num=Booking.row_num,
+            col_num=Booking.col_num,
+            show=Show
+        )
+        if existing_tix.session == Booking.session and existing_tix.status == 1:
+            existing_tix.delete()  
+        else:
+            return HttpResponseBadRequest("This ticket has already been reserved")
     except booking.DoesNotExist:
-        return HttpResponseBadRequest("No reserved booking found.")
+        pass  
+    Booking.save()
+    return redirect('main:payment', pk=pk)
 
-    # Render the confirmation page
-    return render(request, "main/confirm_movie.html", {'show': Show})
+   
+def payment(request,pk):
+    Show = show.objects.get(pk=pk)
+    # Save the new booking
+    #Booking.save()
+    return render(request,"main/payment.html",{'pk': pk,'show':Show})
+    
+
+
+def booked(request,pk):
+    Show = show.objects.get(pk=pk)
+    return render(request,"main/confirm_movie.html",{'pk': pk,'show':Show})
+        

@@ -3,7 +3,7 @@ from django.urls import reverse
 from django.core.validators import MaxValueValidator
 from django import forms
 from django.contrib.auth.models import User
-
+from django.core.validators import RegexValidator
 #Create your models here.
 
 class theatre_manager(models.Model) :
@@ -19,17 +19,31 @@ class theatre_manager(models.Model) :
     def get_absolute_url(self) :
         return reverse("dashboard:theatre-manager-view")
 
-class theatre(models.Model) :
+class theatre(models.Model):
+    phone_validator = RegexValidator(
+        regex=r'^\d{10}$',
+        message="Phone number must be exactly 10 digits."
+    )
+
     name = models.CharField(max_length=30)
     address = models.CharField(max_length=100)
-    phone = models.BigIntegerField()
-    theatre_manager = models.ForeignKey(theatre_manager,related_name="theatre",on_delete=models.CASCADE,null=True)
+    phone = models.CharField(
+        max_length=10,  # Stores exactly 10 digits
+        validators=[phone_validator]
+    )
+    theatre_manager = models.ForeignKey(
+        'theatre_manager',
+        related_name="theatre",
+        on_delete=models.CASCADE,
+        null=True
+    )
 
-    def __str__(self) :
+    def __str__(self):
         return self.name
 
-    def get_absolute_url(self) :
+    def get_absolute_url(self):
         return reverse("dashboard:theatre-view")
+
 
 class screen(models.Model) :
     name = models.CharField(max_length=20)

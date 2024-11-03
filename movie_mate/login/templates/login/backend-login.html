@@ -17,18 +17,16 @@
 <body style="background-color:rgb(236, 235, 235)">
     <div class="container login-container">
         <div class="row">
-            <div class="col-md-4 login-form-1 hidden-sm hidden-xs">
-                <h4 id="form-text-1">Entertainment is what makes you happy and feel relaxed</h4>
-            </div>
+            
             <div class="col-md-8 login-form-2">
                 <h2 style="letter-spacing : 2px;">Login Panel</h2>
                 <form action="{% url 'login:user_login' %}" method="POST">
                     <div class="form-group">
-                        <label for="username">Your Username</label>
-                        <input type="text" class="form-control" placeholder="sammy_123" value="" id="username" name="username" />
+                        <label for="username">Username</label>
+                        <input type="text" class="form-control"  value="" id="username" name="username" />
                     </div>
                     <div class="form-group">
-                        <label for="password">Your Password</label>
+                        <label for="password">Password</label>
                         <input type="password" class="form-control" value="" id="password" name="password" />
                     </div></br>
                     {% csrf_token %}

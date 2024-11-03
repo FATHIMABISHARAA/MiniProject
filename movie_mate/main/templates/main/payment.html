@@ -1,15 +1,72 @@
 {% extends 'main/layout.html' %}
 
 {% block content %}
+<style>
+    /* General Styles */
+    label {
+        color: #000;
+        letter-spacing: 2px;
+    }
+
+    .form-control {
+        width: 90%;
+    }
+
+    /* Button Styles */
+    .btn-primary {
+        color: #fff;
+        background-color: #0707da;
+        border-radius: 30px;
+        width: 150px;
+        font-weight: 700;
+        transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .btn-primary:hover {
+        color: #000;
+        background-color: #0707da;
+    }
+
+    .btn-danger {
+        margin-left: -18px;
+        margin-top: -10px;
+        height: 20px;
+        background-color: #0707da;
+        border: none;
+        transition: background-color 0.3s ease;
+    }
+
+    .btn-danger:hover {
+        background-color: #7a7af1;
+    }
+
+    /* Payment Page Container Styling */
+    .container {
+        margin: 20px auto;
+        width: 50%;
+        padding: 20px;
+        border: 1px solid #ddd;
+        border-radius: 15px;
+        background-color: #f8f9fa;  /* Matching the booking page background */
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .amount {
+        font-size: 1.5em;
+        margin-bottom: 20px;
+        color: #0707da;
+    }
+
+</style>
+
 <div class="container">
     <h2>Payment Page</h2>
     <div class="amount">
         <p>Total Amount: ₹{{ show.price }}</p>
     </div>
-    
-    <form action="{% url 'main:booked' pk=pk %}" method="POST">
+
+    <form action="{% url 'main:booked' pk=pk %}" method="POST">  <!-- Adjust the URL as needed -->
         {% csrf_token %}
-        
         <h4>Payment Method</h4>
         <select class="form-control" name="payment_method" required>
             <option value="">Select Payment Method</option>
@@ -23,21 +80,19 @@
         <h4>Enter Payment Details</h4>
         <div>
             <label for="card_number">Card Number:</label>
-            <input type="text" id="card_number" name="card_number" class="form-control" required pattern="\d{16}" 
-                title="Card number must be 16 digits">
+            <input type="text" id="card_number" name="card_number" class="form-control" required>
         </div>
         <div>
             <label for="expiry_date">Expiry Date (MM/YY):</label>
-            <input type="text" id="expiry_date" name="expiry_date" class="form-control" required 
-                pattern="\d{2}/\d{2}" title="Expiry date format must be MM/YY">
+            <input type="text" id="expiry_date" name="expiry_date" class="form-control" required>
         </div>
         <div>
             <label for="cvv">CVV:</label>
-            <input type="text" id="cvv" name="cvv" class="form-control" required pattern="\d{3}" 
-                title="CVV must be 3 digits">
+            <input type="text" id="cvv" name="cvv" class="form-control" required>
         </div>
 
         <button type="submit" class="btn btn-primary">Pay Now</button>
     </form>
 </div>
+
 {% endblock %}

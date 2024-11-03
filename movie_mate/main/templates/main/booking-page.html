@@ -1,88 +1,140 @@
 {% extends 'main/layout.html' %}
 
+{% load crispy_forms_tags %}
+
 {% block content %}
 
 <style>
+    /* General Styles */
+    label {
+        color: #000;
+        letter-spacing: 2px;
+    }
+
+    .form-control {
+        width: 90%;
+    }
+
+    /* Button Styles */
     .btn-primary {
-        color: rgb(255, 255, 255);
-        background-color: rgb(0, 0, 0);
-        border-radius: 2rem;
-        width: 300px;
-        height: 50px;
+        color: #fff;
+        background-color: #0707da;
+        border-radius: 30px;
+        width: 150px;
         font-weight: 700;
-        font-size: 20px;
-        margin-top: -28px;
-        position: absolute;
-        left: 38%;
-        border: none;
-        letter-spacing: 3px;
+        transition: background-color 0.3s ease, color 0.3s ease;
     }
 
-    .btn-primary:hover, .btn-custom:hover {
-        color: rgb(0, 0, 0);
-        background-color: rgb(255, 255, 255);
+    .btn-primary:hover {
+        color: #000;
+        background-color: #0707da;
     }
 
-    .btn-custom {
-        color: rgb(255, 255, 255);
-        background-color: rgb(0, 0, 0);
-        border-radius: 2rem;
-        width: 500px;
-        height: 50px;
-        font-weight: 700;
-        font-size: 20px;
+    .btn-danger {
+        margin-left: -18px;
+        margin-top: -10px;
+        height: 20px;
+        background-color: #0707da;
         border: none;
+        transition: background-color 0.3s ease;
+    }
+
+    .btn-danger:hover {
+        background-color: #7a7af1;
+    }
+
+    .payment {
+        font-weight: 400;
+        line-height: 27px;
         letter-spacing: 3px;
-        margin-bottom: 30px;
+        text-align: center;
+    }
+
+    /* Table and Seat Layout */
+    .seatStructure {
+        overflow-x: auto;
+        margin-bottom: 20px;
+    }
+
+    #seatsBlock td {
+        padding: 10px;
+        text-align: center;
+    }
+
+    .jumbotron {
+        padding: 20px;
+        background-color: #f8f9fa;
+        border-radius: 15px;
+    }
+
+    /* Responsive Styling */
+    @media (max-width: 768px) {
+        .col-lg-6 {
+            margin-top: 20px;
+        }
     }
 </style>
 
-<div class="container-fluid" style="margin-top: -40px;">
-    <img src="{{ movie.slideshow_image.url }}" alt="{{ movie.slideshow_image }}" height="450px;" width="100%" 
-         class="center-block" />
-</div>
-
-<div class="container" style="margin-top: 50px;">
+<div class="container-fluid">
     <div class="row">
-        <div class="col-lg-4">
-            <img src="{{ movie.thumbnail_image.url }}" alt="{{ movie.thumbnail_image }}" height="300px;" width="80%" 
-                 class="center-block" />
+        <!-- Seating Arrangement Section -->
+        <div class="col-lg-6">
+            <div class="container">
+                <label class="btn btn-danger">
+                    <input type="checkbox" class="seats" value="1" disabled style="width:0px;">
+                </label>
+                <h3 style="display: inline-block; margin-left: 15px;"><strong>Booked Seats</strong></h3>
+            </div>
+
+            <div class="seatStructure txt-center">
+                <table id="seatsBlock">
+                    <tr>
+                        {% with range=show.screen.no_of_rows %}
+                        {% for i in i|rjust:range %}
+                        <td>{{ forloop.counter }}</td>
+                        {% endfor %}
+                        {% endwith %}
+                    </tr>
+                    {% with range=show.screen.no_of_columns %}
+                    {% for j in j|rjust:range %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        {% with range=show.screen.no_of_rows %}
+                        {% for k in k|rjust:range %}
+                        <td>
+                            {% for t in tickets_booked %}
+                            {% if forloop.parentloop.counter == t.row_num and forloop.parentloop.parentloop.counter == t.col_num %}
+                            <label class="btn btn-danger">
+                                <input type="checkbox" class="seats" value="{{ forloop.parentloop.counter }}" disabled
+                                    style="width:0px;">
+                            </label>
+                            {% endif %}
+                            {% endfor %}
+                        </td>
+                        {% endfor %}
+                        {% endwith %}
+                    </tr>
+                    {% endfor %}
+                    {% endwith %}
+                </table>
+
+                <div class="jumbotron text-center">
+                    <h3 style="color: #0707da;"><strong>SCREEN</strong></h3>
+                </div>
+            </div>
         </div>
 
-        <div class="col-lg-8">
-            {% if movie.trailer %}
-                <iframe width="100%" height="300px" 
-                        src="https://www.youtube.com/embed/{{ movie.trailer }}" 
-                        frameborder="0" class="center-block"
-                        allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" 
-                        allowfullscreen>
-                </iframe>
-            {% else %}
-                <p style="text-align: center; color: red; font-weight: bold;">Trailer not available.</p>
-            {% endif %}
+        <!-- Booking Form Section -->
+        <div class="col-lg-6">
+            <div class="jumbotron">
+                <form action="{% url 'main:book-ticket' pk=show.id id=user.id %}" method="POST">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    <br>
+                    <input type="submit" class="btn btn-primary" value="Submit" />
+                </form>
+            </div>
         </div>
-    </div>
-
-    <div class="row" style="margin-top: 30px;">
-        <div class="col-lg-4" style="text-align: center; letter-spacing: 3px; padding-top: 25px;">
-            <h3 style="color: rgb(255, 0, 0);"><strong>{{ movie.name|upper }}</strong></h3>
-            <h5 style="padding: 5px; line-height: 30px !important">{{ movie.language }}</h5>
-            <h5 style="padding-bottom: 5px;">{{ movie.genre }}</h5>
-            <h4><strong>{{ movie.release_date }} &nbsp;&nbsp; {{ movie.runtime_in_minutes }} mins</strong></h4>
-        </div>
-
-        <div class="col-lg-8" style="margin-bottom: 20px;">
-            <p style="letter-spacing: 2px; line-height: 30px; color: rgb(0, 0, 0);">
-                {{ movie.description }}
-            </p>
-        </div>
-
-        <!-- Proceed to payment without booking -->
-        <a href="{% url 'main:payment' pk=movie.id %}" style="text-decoration: none;">
-            <button class="btn btn-primary center-block" style="margin-top: 20px;">
-                Proceed to Payment
-            </button>
-        </a>
     </div>
 </div>
 
